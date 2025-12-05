@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Group, Band, Turnicidad, CalculationResult, Residencia } from './types';
 import { SALARY_DATA } from './constants';
 import { Calculator, AlertTriangle, ShieldCheck, Check, Info, Users, Lock, Printer, Share2, HelpCircle, X, ChevronDown, Calendar, Briefcase, MapPin, Coins } from 'lucide-react';
@@ -257,6 +257,11 @@ export default function App() {
   });
   const [result, setResult] = useState<CalculationResult | null>(null);
 
+  // Force scroll to top when step changes (especially for mobile)
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [step]);
+
   const handleCalculate = () => {
     const res = calculateArrears(
       formData.group,
@@ -272,7 +277,7 @@ export default function App() {
     );
     setResult(res);
     setStep('result');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Scroll handling moved to useEffect for better consistency
   };
 
   const handleReset = () => {
@@ -292,15 +297,6 @@ export default function App() {
 
   const availableLevels = formData.group === Group.II ? [1,2,3,4,5,6,7,8] : [1,2,3,4,5,6,7];
   const showBandIII = formData.group === Group.III;
-
-  const handleTrieniosChange = (val: string) => {
-    const num = parseInt(val, 10);
-    if (!isNaN(num) && num >= 0) {
-      setFormData({...formData, trienios: num});
-    } else if (val === '') {
-      setFormData({...formData, trienios: 0});
-    }
-  };
 
   return (
     <div className="min-h-screen flex flex-col font-sans pt-[72px]">
@@ -413,23 +409,21 @@ export default function App() {
 
                     <div>
                       <label className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 block ml-1">Trienios</label>
-                      <div className="flex items-center h-16 soft-input rounded-2xl overflow-hidden p-1 shadow-inner">
-                        <button 
-                          onClick={() => setFormData(p => ({...p, trienios: Math.max(0, p.trienios - 1)}))}
-                          className="w-12 h-full rounded-xl hover:bg-white hover:shadow-sm text-gray-400 hover:text-ugt-red font-bold text-2xl transition-all flex items-center justify-center active:scale-90"
-                        >-</button>
-                        <input
-                          type="number"
-                          inputMode="decimal"
-                          min="0"
+                      <div className="relative group">
+                        <select
                           value={formData.trienios}
-                          onChange={(e) => handleTrieniosChange(e.target.value)}
-                          className="flex-1 h-full text-center bg-transparent border-none font-mono font-black text-2xl text-gray-900 outline-none p-0"
-                        />
-                        <button 
-                          onClick={() => setFormData(p => ({...p, trienios: p.trienios + 1}))}
-                          className="w-12 h-full rounded-xl hover:bg-white hover:shadow-sm text-gray-400 hover:text-green-600 font-bold text-2xl transition-all flex items-center justify-center active:scale-90"
-                        >+</button>
+                          onChange={(e) => setFormData({...formData, trienios: Number(e.target.value)})}
+                          className="w-full h-16 pl-4 pr-10 soft-input rounded-2xl appearance-none font-black text-gray-800 text-xl outline-none transition-all cursor-pointer group-hover:bg-white"
+                        >
+                          {[...Array(26).keys()].map(num => (
+                             <option key={num} value={num}>
+                               {num === 0 ? 'Sin antigüedad (0)' : `${num} ${num === 1 ? 'Trienio' : 'Trienios'}`}
+                             </option>
+                          ))}
+                        </select>
+                        <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-gray-400 group-hover:text-ugt-red transition-colors">
+                          <ChevronDown size={24} strokeWidth={2.5} />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -636,7 +630,7 @@ export default function App() {
                   </div>
                   <h2 className="text-3xl font-black text-gray-900 tracking-tighter uppercase font-mono-ticket leading-none mb-3">INFORME DE<br/>ATRASOS</h2>
                   <div className="flex items-center justify-center gap-2">
-                    <span className="px-3 py-1 bg-gray-100 text-gray-600 text-[10px] font-bold uppercase rounded-full tracking-wide">Tablas 2025</span>
+                    <span className="px-3 py-1 bg-gray-100 text-gray-600 text-[10px] font-bold uppercase rounded-full tracking-wide">Tablas Retributivas 2025</span>
                     <span className="px-3 py-1 bg-gray-100 text-gray-600 text-[10px] font-bold uppercase rounded-full tracking-wide">Subida 2,5%</span>
                   </div>
                 </div>
